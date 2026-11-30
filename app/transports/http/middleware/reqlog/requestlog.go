@@ -75,6 +75,10 @@ func (m *Middleware) WithLogger() func(http.Handler) http.Handler {
 					kv.Int("http.response.status_code", wr.statusCode),
 				}.ToAttributes()...)
 
+				if wr.statusCode >= http.StatusInternalServerError {
+					span.SetStatus(codes.Error, http.StatusText(wr.statusCode))
+				}
+
 				logger.Info(title)
 
 				if recovery := recover(); recovery != nil {
