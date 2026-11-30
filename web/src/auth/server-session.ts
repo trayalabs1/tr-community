@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 
 import { RequestError } from "@/api/common";
+import { ssrCached } from "@/api/server";
 import { accountGet } from "@/api/openapi-server/accounts";
 
 export async function getServerSession() {
@@ -12,6 +13,7 @@ export async function getServerSession() {
 
   try {
     const { data } = await accountGet({
+      ...ssrCached,
       next: { tags: ["accounts"] },
     });
 

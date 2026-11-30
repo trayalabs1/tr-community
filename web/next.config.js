@@ -17,7 +17,9 @@ const nextConfig = {
   },
   experimental: {
     turbopackFileSystemCacheForDev: false,
+    isrFlushToDisk: false,
   },
+  cacheMaxMemorySize: 100 * 1024 * 1024,
 };
 
 module.exports = nextConfig;

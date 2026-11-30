@@ -2,6 +2,7 @@ import { Account, ThreadListResult } from "@/api/openapi-schema";
 import { categoryList } from "@/api/openapi-server/categories";
 import { nodeList } from "@/api/openapi-server/nodes";
 import { threadList } from "@/api/openapi-server/threads";
+import { ssrCached } from "@/api/server";
 import { getCategoryThreadListParams } from "@/lib/feed/category";
 import { FrontendConfiguration, Settings } from "@/lib/settings/settings";
 import { VStack } from "@/styled-system/jsx";
@@ -59,12 +60,12 @@ async function getInitialFeedData(
 
       case "library":
         return {
-          library: (await nodeList()).data,
+          library: (await nodeList(undefined, ssrCached)).data,
         };
 
       case "categories": {
         const mode = feedConfig.source.threadListMode ?? "all";
-        const categories = (await categoryList()).data;
+        const categories = (await categoryList(ssrCached)).data;
 
         const threadParams = getCategoryThreadListParams(mode, page);
         const threads = (
