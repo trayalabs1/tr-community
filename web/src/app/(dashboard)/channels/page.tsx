@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { channelList } from "@/api/openapi-server/channels";
+import { ssrCached } from "@/api/server";
 import { notificationList } from "@/api/openapi-server/notifications";
 import { collectionList } from "@/api/openapi-server/collections";
 import { getServerSession } from "@/auth/server-session";
@@ -29,7 +30,7 @@ const isPinnedChannel = (channelName: string): boolean => {
 export default async function ChannelsPage() {
   const session = await getServerSession();
   if (!session) redirect("/");
-  const { data: channels } = await channelList({});
+  const { data: channels } = await channelList(ssrCached);
   const { data: notifications } = await notificationList({ status: ["unread"], page: "1" });
   const { data: collections } = await collectionList({});
 
