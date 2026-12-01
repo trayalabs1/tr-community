@@ -55,7 +55,6 @@ func (m *Middleware) WithLogger() func(http.Handler) http.Handler {
 				kv.String("http.request.header.origin", origin.GetOrigin(ctx)),
 				kv.String("client.address", r.RemoteAddr),
 				kv.String("http.request.method", r.Method),
-				kv.String("url.query", r.URL.Query().Encode()),
 				kv.Int("http.request.body.size", int(r.ContentLength)),
 			}
 
@@ -74,6 +73,10 @@ func (m *Middleware) WithLogger() func(http.Handler) http.Handler {
 					kv.Duration("duration", time.Since(start)),
 					kv.Int("http.response.status_code", wr.statusCode),
 				}.ToAttributes()...)
+
+				if wr.statusCode >= http.StatusInternalServerError {
+					span.SetStatus(codes.Error, http.StatusText(wr.statusCode))
+				}
 
 				logger.Info(title)
 

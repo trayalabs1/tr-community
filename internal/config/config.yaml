@@ -208,7 +208,7 @@
       type: string
       default: "storyden"
       description: |-
-        The `service.name` resource attribute reported on all telemetry.
+        The `service.name` resource attribute reported on all telemetry. The standard `OTEL_SERVICE_NAME` variable takes precedence when set.
 
     - env: "DEPLOYMENT_ENVIRONMENT"
       name: DeploymentEnvironment
@@ -220,9 +220,9 @@
     - env: "OTEL_TRACES_SAMPLER_ARG"
       name: OTELTracesSamplerArg
       type: float64
-      default: "1.0"
+      default: "0.1"
       description: |-
-        Head sampling ratio between 0.0 and 1.0. Defaults to 1.0 because tail sampling is performed at the collector.
+        Head sampling ratio between 0.0 and 1.0. Defaults to 0.1. Ignored when the standard `OTEL_TRACES_SAMPLER` variable is set.
 
     - env: "OTEL_METRIC_EXPORT_INTERVAL"
       name: OTELMetricExportInterval

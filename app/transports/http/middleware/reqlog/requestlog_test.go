@@ -85,6 +85,41 @@ func TestRequestAnnotatesAmbientSpanWithoutCreatingOne(t *testing.T) {
 		attrs[string(kv.Key)] = kv.Value.Emit()
 	}
 	a.Equal("GET", attrs["http.request.method"])
-	a.Equal("flavour=earl", attrs["url.query"])
+	a.NotContains(attrs, "url.query")
 	a.Equal("418", attrs["http.response.status_code"])
+}
+
+func TestSpanStatusFollowsResponseStatus(t *testing.T) {
+	cases := []struct {
+		status int
+		want   codes.Code
+	}{
+		{http.StatusOK, codes.Unset},
+		{http.StatusNotFound, codes.Unset},
+		{http.StatusInternalServerError, codes.Error},
+		{http.StatusBadGateway, codes.Error},
+	}
+
+	for _, tc := range cases {
+		t.Run(http.StatusText(tc.status), func(t *testing.T) {
+			exporter := tracetest.NewInMemoryExporter()
+			tp := sdktrace.NewTracerProvider(sdktrace.WithSyncer(exporter))
+
+			handler := New(slog.New(slog.NewTextHandler(&bytes.Buffer{}, nil))).WithLogger()(
+				http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					w.WriteHeader(tc.status)
+				}),
+			)
+
+			req := httptest.NewRequest(http.MethodGet, "/x", nil)
+			ctx, span := tp.Tracer("test").Start(req.Context(), "root")
+
+			handler.ServeHTTP(httptest.NewRecorder(), req.WithContext(ctx))
+			span.End()
+
+			spans := exporter.GetSpans()
+			require.Len(t, spans, 1)
+			assert.Equal(t, tc.want, spans[0].Status.Code)
+		})
+	}
 }
