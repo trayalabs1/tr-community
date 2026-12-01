@@ -12,7 +12,7 @@ import {
   Search,
   Send,
   Share2,
-  X,
+  TextCursorInput,
 } from "lucide-react";
 
 import { accountUpdate, useAccountGet } from "src/api/openapi-client/accounts";
@@ -37,6 +37,7 @@ const ICONS = {
   bell: Bell,
   send: Send,
   help: CircleHelp,
+  ask: TextCursorInput,
   filter: Filter,
   posts: Send,
   bookmark: Bookmark,
@@ -97,6 +98,40 @@ function measure(target: string): Rect | null {
   if (!el) return null;
   const r = el.getBoundingClientRect();
   return { top: r.top, left: r.left, width: r.width, height: r.height };
+}
+
+function SkipButton({
+  onClick,
+  style,
+}: {
+  onClick: () => void;
+  style: React.CSSProperties;
+}) {
+  return (
+    <styled.button
+      type="button"
+      onClick={onClick}
+      style={{
+        position: "absolute",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        height: 32,
+        padding: "0 20px",
+        background: "transparent",
+        border: "none",
+        color: "#ffffff",
+        cursor: "pointer",
+        fontFamily: "inherit",
+        fontSize: 14,
+        lineHeight: "20px",
+        fontWeight: 400,
+        ...style,
+      }}
+    >
+      <styled.span style={{ borderBottom: "1px solid #ffffff" }}>Skip</styled.span>
+    </styled.button>
+  );
 }
 
 function Spotlight({
@@ -166,6 +201,7 @@ function Spotlight({
 
   const last = index === total - 1;
   const pad = step.padding ?? { x: PADDING, y: PADDING };
+  const topbar = measure("topbar");
   const viewportHeight = window.innerHeight;
   const below = rect.top + rect.height + pad.y + CARD_GAP;
   const above = rect.top - pad.y - CARD_GAP - cardHeight;
@@ -176,6 +212,8 @@ function Spotlight({
     : fitsAbove
       ? above
       : Math.max(VIEWPORT_MARGIN, viewportHeight - cardHeight - VIEWPORT_MARGIN);
+
+  const cardInLowerHalf = cardTop + cardHeight / 2 > viewportHeight * 0.65;
 
   return createPortal(
     <styled.div
@@ -214,7 +252,7 @@ function Spotlight({
           inset="0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(0,0,0,0.81) 44.4169%, rgba(0,0,0,0.36) 88.6508%, rgba(0,0,0,0.27) 100%)",
+              `linear-gradient(${cardInLowerHalf ? 0 : 180}deg, rgba(0,0,0,0.81) 44.4169%, rgba(0,0,0,0.36) 88.6508%, rgba(0,0,0,0.27) 100%)`,
             clipPath: `path(evenodd, "${cutoutPath(rect, pad)}")`,
             transition: "clip-path 200ms ease",
             ...(index === 0
@@ -244,6 +282,16 @@ function Spotlight({
           pointerEvents: "none",
         }}
       />
+      {index > 0 && !last && topbar && (
+        <SkipButton
+          onClick={onDismiss}
+          style={{
+            top: topbar.top + (topbar.height - 32) / 2,
+            right: 16,
+            zIndex: 1,
+          }}
+        />
+      )}
       <styled.div
         ref={cardRef}
         position="absolute"
@@ -256,6 +304,9 @@ function Spotlight({
           color: "#ffffff",
         }}
       >
+        {index === 0 && !last && (
+          <SkipButton onClick={onDismiss} style={{ top: 13, right: 3 }} />
+        )}
         <styled.div
           style={{
             display: fitsBelow ? "block" : "none",
@@ -352,29 +403,10 @@ function Spotlight({
               display: "flex",
               flexDirection: "column",
               alignItems: "flex-end",
-              justifyContent: "space-between",
+              justifyContent: "flex-end",
               alignSelf: "stretch",
             }}
           >
-            <styled.button
-              type="button"
-              aria-label="Close"
-              onClick={onDismiss}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: 32,
-                height: 32,
-                padding: 6,
-                background: "transparent",
-                border: "none",
-                color: "#ffffff",
-                cursor: "pointer",
-              }}
-            >
-              <X size={18} />
-            </styled.button>
             <styled.button
               type="button"
               onClick={onNext}
