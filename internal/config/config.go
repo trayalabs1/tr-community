@@ -144,14 +144,19 @@ type Config struct {
 	/*
 	   Either:
 	   - `otlp` for any standard OpenTelemetry collector.
-	   - `sentry` for Sentry (which is OpenTelemetry-compatible, however requires its own specific configuration.)
 	   - `logger` for local logging to the console. This is only really useful for Storyden developers and is very noisy.
 	*/
 	OTELProvider string `default:"" envconfig:"OTEL_PROVIDER"`
 	// The collector endpoint for sending OTEL data.
 	OTELEndpoint url.URL `default:"" envconfig:"OTEL_EXPORTER_OTLP_ENDPOINT"`
-	// When `OTEL_PROVIDER` is set to `sentry`, this is the DSN for the Sentry project.
-	SentryDSN string `default:"" envconfig:"SENTRY_DSN"`
+	// The `service.name` resource attribute reported on all telemetry. The standard `OTEL_SERVICE_NAME` variable takes precedence when set.
+	ServiceName string `default:"storyden" envconfig:"SERVICE_NAME"`
+	// The `deployment.environment.name` resource attribute reported on all telemetry.
+	DeploymentEnvironment string `default:"" envconfig:"DEPLOYMENT_ENVIRONMENT"`
+	// Head sampling ratio between 0.0 and 1.0. Defaults to 0.1. Ignored when the standard `OTEL_TRACES_SAMPLER` variable is set.
+	OTELTracesSamplerArg float64 `default:"0.1" envconfig:"OTEL_TRACES_SAMPLER_ARG"`
+	// How often metrics are exported to the collector.
+	OTELMetricExportInterval time.Duration `default:"60s" envconfig:"OTEL_METRIC_EXPORT_INTERVAL"`
 
 	// -
 	// Email
