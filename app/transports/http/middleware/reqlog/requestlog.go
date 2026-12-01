@@ -55,7 +55,6 @@ func (m *Middleware) WithLogger() func(http.Handler) http.Handler {
 				kv.String("http.request.header.origin", origin.GetOrigin(ctx)),
 				kv.String("client.address", r.RemoteAddr),
 				kv.String("http.request.method", r.Method),
-				kv.String("url.query", r.URL.Query().Encode()),
 				kv.Int("http.request.body.size", int(r.ContentLength)),
 			}
 

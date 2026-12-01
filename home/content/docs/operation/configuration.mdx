@@ -262,7 +262,7 @@ The collector endpoint for sending OTEL data.
 <tr><td>default</td><td>`storyden`</td></tr>
 </table>
 
-The `service.name` resource attribute reported on all telemetry.
+The `service.name` resource attribute reported on all telemetry. The standard `OTEL_SERVICE_NAME` variable takes precedence when set.
 
 ### `DEPLOYMENT_ENVIRONMENT`
 
@@ -277,10 +277,10 @@ The `deployment.environment.name` resource attribute reported on all telemetry.
 
 <table>
 <tr><td>type</td><td>float (e.g. `1.0`, `1.5`)</td></tr>
-<tr><td>default</td><td>`1.0`</td></tr>
+<tr><td>default</td><td>`0.1`</td></tr>
 </table>
 
-Head sampling ratio between 0.0 and 1.0. Defaults to 1.0 because tail sampling is performed at the collector.
+Head sampling ratio between 0.0 and 1.0. Defaults to 0.1. Ignored when the standard `OTEL_TRACES_SAMPLER` variable is set.
 
 ### `OTEL_METRIC_EXPORT_INTERVAL`
 
