@@ -6,6 +6,7 @@ import {
 import { categoryList } from "@/api/openapi-server/categories";
 import { channelList } from "@/api/openapi-server/channels";
 import { nodeList } from "@/api/openapi-server/nodes";
+import { ssrCached } from "@/api/server";
 import { Box, styled } from "@/styled-system/jsx";
 import { Floating } from "@/styled-system/patterns";
 
@@ -15,12 +16,15 @@ import { AdminZone } from "./AdminZone/AdminZone";
 
 export async function NavigationPane() {
   try {
-    const { data: initialNodeList } = await nodeList({
-      // NOTE: This doesn't work due to a bug in Orval.
-      // visibility: ["draft", "review", "unlisted", "published"],
-    });
-    const { data: initialCategoryList } = await categoryList();
-    const { data: initialChannelList } = await channelList({});
+    const { data: initialNodeList } = await nodeList(
+      {
+        // NOTE: This doesn't work due to a bug in Orval.
+        // visibility: ["draft", "review", "unlisted", "published"],
+      },
+      ssrCached,
+    );
+    const { data: initialCategoryList } = await categoryList(ssrCached);
+    const { data: initialChannelList } = await channelList(ssrCached);
 
     return (
       <NavigationPaneContent
