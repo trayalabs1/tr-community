@@ -35,24 +35,35 @@ func Build() fx.Option {
 	)
 }
 
-func newResource(cfg config.Config) *resource.Resource {
-	version := "unknown"
-	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" {
-		version = info.Main.Version
-	}
-
+func newResource(ctx context.Context, cfg config.Config) (*resource.Resource, error) {
 	hostname, err := os.Hostname()
 	if err != nil {
 		hostname = "unknown"
 	}
 
-	return resource.NewWithAttributes(
-		semconv.SchemaURL,
+	attrs := []attribute.KeyValue{
 		semconv.ServiceName(cfg.ServiceName),
-		semconv.ServiceVersion(version),
 		semconv.HostName(hostname),
-		attribute.String("deployment.environment.name", cfg.DeploymentEnvironment),
+	}
+
+	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" && info.Main.Version != "(devel)" {
+		attrs = append(attrs, semconv.ServiceVersion(info.Main.Version))
+	}
+
+	if cfg.DeploymentEnvironment != "" {
+		attrs = append(attrs, attribute.String("deployment.environment.name", cfg.DeploymentEnvironment))
+	}
+
+	res, err := resource.New(ctx,
+		resource.WithTelemetrySDK(),
+		resource.WithAttributes(attrs...),
+		resource.WithFromEnv(),
 	)
+	if err != nil {
+		return nil, fault.Wrap(err, fmsg.With("failed to build OTEL resource"))
+	}
+
+	return res, nil
 }
 
 func New(
@@ -74,12 +85,13 @@ func New(
 
 	opts := make([]sdktrace.TracerProviderOption, 0, len(spanOpts)+2)
 	opts = append(opts, spanOpts...)
-	opts = append(opts,
-		sdktrace.WithResource(res),
-		sdktrace.WithSampler(sdktrace.ParentBased(
+	opts = append(opts, sdktrace.WithResource(res))
+
+	if os.Getenv("OTEL_TRACES_SAMPLER") == "" {
+		opts = append(opts, sdktrace.WithSampler(sdktrace.ParentBased(
 			sdktrace.TraceIDRatioBased(cfg.OTELTracesSamplerArg),
-		)),
-	)
+		)))
+	}
 
 	tp := sdktrace.NewTracerProvider(opts...)
 	otel.SetTracerProvider(tp)

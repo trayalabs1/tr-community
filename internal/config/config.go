@@ -149,12 +149,12 @@ type Config struct {
 	OTELProvider string `default:"" envconfig:"OTEL_PROVIDER"`
 	// The collector endpoint for sending OTEL data.
 	OTELEndpoint url.URL `default:"" envconfig:"OTEL_EXPORTER_OTLP_ENDPOINT"`
-	// The `service.name` resource attribute reported on all telemetry.
+	// The `service.name` resource attribute reported on all telemetry. The standard `OTEL_SERVICE_NAME` variable takes precedence when set.
 	ServiceName string `default:"storyden" envconfig:"SERVICE_NAME"`
 	// The `deployment.environment.name` resource attribute reported on all telemetry.
 	DeploymentEnvironment string `default:"" envconfig:"DEPLOYMENT_ENVIRONMENT"`
-	// Head sampling ratio between 0.0 and 1.0. Defaults to 1.0 because tail sampling is performed at the collector.
-	OTELTracesSamplerArg float64 `default:"1.0" envconfig:"OTEL_TRACES_SAMPLER_ARG"`
+	// Head sampling ratio between 0.0 and 1.0. Defaults to 0.1. Ignored when the standard `OTEL_TRACES_SAMPLER` variable is set.
+	OTELTracesSamplerArg float64 `default:"0.1" envconfig:"OTEL_TRACES_SAMPLER_ARG"`
 	// How often metrics are exported to the collector.
 	OTELMetricExportInterval time.Duration `default:"60s" envconfig:"OTEL_METRIC_EXPORT_INTERVAL"`
 

@@ -85,7 +85,7 @@ func TestRequestAnnotatesAmbientSpanWithoutCreatingOne(t *testing.T) {
 		attrs[string(kv.Key)] = kv.Value.Emit()
 	}
 	a.Equal("GET", attrs["http.request.method"])
-	a.Equal("flavour=earl", attrs["url.query"])
+	a.NotContains(attrs, "url.query")
 	a.Equal("418", attrs["http.response.status_code"])
 }
 
