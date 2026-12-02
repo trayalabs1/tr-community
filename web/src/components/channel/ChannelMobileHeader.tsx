@@ -86,7 +86,7 @@ export function ChannelMobileHeader({
           </styled.button>
 
           <HStack gap="2" alignItems="center" flexShrink="0">
-            <HowToUseButton account={session} />
+            <HowToUseButton account={session} channel={channel} />
             <Link href="/notifications" aria-label="Notifications">
               <styled.div position="relative" display="inline-flex" alignItems="center" justifyContent="center" w="10" h="10">
                 <NotificationIcon width="5" height="5" style={{ color: "var(--colors-fg-default)" }} />

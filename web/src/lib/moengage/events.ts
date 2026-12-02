@@ -10,10 +10,6 @@ export const EVENTS = {
   community_search_clicked: {},
   community_search_done: { optional: ["search_query", "results_count"] },
   community_info_clicked: {},
-  community_htu_tooltip_shown: {},
-  community_htu_clicked: {},
-  htu_next_clicked: { optional: ["phase"] },
-  htu_dismissed: { optional: ["phase"] },
   community_my_posts_clicked: {},
   community_post_clicked: { optional: ["channel_id", "post_type"] },
   community_create_post_clicked: { optional: ["channel_id", "source"] },
@@ -43,6 +39,18 @@ export const EVENTS = {
   },
   share_post_community: {
     optional: ["post_type", "channel_id"],
+  },
+  app_component_item_viewed: {
+    optional: ["page_name", "component_name", "user_gender"],
+  },
+  app_component_item_clicked: {
+    optional: [
+      "page_name",
+      "component_name",
+      "click_action",
+      "user_gender",
+      "item",
+    ],
   },
 } as const;
 
