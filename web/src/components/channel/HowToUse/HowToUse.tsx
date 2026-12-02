@@ -305,7 +305,7 @@ function Spotlight({
         }}
       >
         {index === 0 && !last && (
-          <SkipButton onClick={onDismiss} style={{ top: 13, right: 3 }} />
+          <SkipButton onClick={onDismiss} style={{ top: -31, right: 3 }} />
         )}
         <styled.div
           style={{
