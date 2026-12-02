@@ -5,6 +5,12 @@ import { useAccountGet } from "src/api/openapi-client/accounts";
 import { moengage } from "./utils";
 import type { EventName } from "./events";
 
+export type HtuGender = "M" | "F";
+export type HtuClickAction =
+  | "community_htu_clicked"
+  | "htu_next_clicked"
+  | "htu_dismissed";
+
 interface ProfileMetadata extends Record<string, unknown> {
   case_id?: string;
 }
@@ -92,26 +98,29 @@ export function useEventTracking() {
     trackEvent("community_info_clicked");
   }, [trackEvent]);
 
-  const trackHtuTooltipShown = useCallback(() => {
-    trackEvent("community_htu_tooltip_shown");
-  }, [trackEvent]);
+  const trackHtuTooltipViewed = useCallback((userGender: HtuGender) => {
+    moengage.trackEvent("app_component_item_viewed", {
+      page_name: "community",
+      component_name: "community_htu_tooltip",
+      user_gender: userGender,
+    });
+  }, []);
 
-  const trackHtuClicked = useCallback(() => {
-    trackEvent("community_htu_clicked");
-  }, [trackEvent]);
-
-  const trackHtuNextClicked = useCallback(
-    (phase: number) => {
-      trackEvent("htu_next_clicked", { phase });
+  const trackHtuAction = useCallback(
+    (
+      clickAction: HtuClickAction,
+      userGender: HtuGender,
+      htuScreen?: number
+    ) => {
+      moengage.trackEvent("app_component_item_clicked", {
+        page_name: "community",
+        component_name: "community_htu",
+        click_action: clickAction,
+        user_gender: userGender,
+        ...(htuScreen !== undefined ? { item: { htu_screen: htuScreen } } : {}),
+      });
     },
-    [trackEvent]
-  );
-
-  const trackHtuDismissed = useCallback(
-    (phase: number) => {
-      trackEvent("htu_dismissed", { phase });
-    },
-    [trackEvent]
+    []
   );
 
   const trackMyPostsClicked = useCallback(() => {
@@ -259,10 +268,8 @@ export function useEventTracking() {
     trackSearchClicked,
     trackSearchDone,
     trackInfoClicked,
-    trackHtuTooltipShown,
-    trackHtuClicked,
-    trackHtuNextClicked,
-    trackHtuDismissed,
+    trackHtuTooltipViewed,
+    trackHtuAction,
     trackMyPostsClicked,
     trackPostClicked,
     trackSubmitForReview,

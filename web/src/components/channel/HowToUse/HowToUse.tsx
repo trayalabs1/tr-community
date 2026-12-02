@@ -16,10 +16,11 @@ import {
 } from "lucide-react";
 
 import { accountUpdate, useAccountGet } from "src/api/openapi-client/accounts";
-import { useEventTracking } from "@/lib/moengage/useEventTracking";
+import { inferChannelGender } from "@/lib/channel/tipsChannel";
+import { HtuGender, useEventTracking } from "@/lib/moengage/useEventTracking";
 import { styled } from "@/styled-system/jsx";
 
-import { Account } from "@/api/openapi-schema";
+import { Account, Channel } from "@/api/openapi-schema";
 
 import { InfoIcon } from "./InfoIcon";
 import { MiniProfileAvatar } from "./MiniProfileAvatar";
@@ -439,13 +440,15 @@ function Spotlight({
   );
 }
 
-export function HowToUseButton({ account }: { account?: Account }) {
-  const {
-    trackHtuTooltipShown,
-    trackHtuClicked,
-    trackHtuNextClicked,
-    trackHtuDismissed,
-  } = useEventTracking();
+export function HowToUseButton({
+  account,
+  channel,
+}: {
+  account?: Account;
+  channel?: Channel;
+}) {
+  const { trackHtuTooltipViewed, trackHtuAction } = useEventTracking();
+  const userGender: HtuGender = inferChannelGender(channel);
   const { data: loadedAccount, mutate: mutateAccount } = useAccountGet();
   const persisted = useRef(false);
   const [tooltip, setTooltip] = useState(false);
@@ -456,6 +459,7 @@ export function HowToUseButton({ account }: { account?: Account }) {
     const meta = (loadedAccount as unknown as { meta?: Record<string, unknown> })
       .meta;
     if (meta?.[HOW_TO_USE_SHOW_META_KEY] !== true) return;
+    if (persisted.current) return;
 
     const persist = () => {
       if (persisted.current) return;
@@ -472,8 +476,8 @@ export function HowToUseButton({ account }: { account?: Account }) {
 
     persist();
     setTooltip(true);
-    trackHtuTooltipShown();
-  }, [loadedAccount, mutateAccount, trackHtuTooltipShown]);
+    trackHtuTooltipViewed(userGender);
+  }, [loadedAccount, mutateAccount, trackHtuTooltipViewed, userGender]);
 
   useEffect(() => {
     if (!tooltip) return;
@@ -495,7 +499,7 @@ export function HowToUseButton({ account }: { account?: Account }) {
 
   const open = useCallback(() => {
     setTooltip(false);
-    trackHtuClicked();
+    trackHtuAction("community_htu_clicked", userGender);
     if (startTimer.current !== null) window.clearTimeout(startTimer.current);
     const scrolled = scrollToTop();
     if (!scrolled) {
@@ -507,19 +511,19 @@ export function HowToUseButton({ account }: { account?: Account }) {
       scrollToTop();
       setPhase(0);
     }, EXPAND_SETTLE_MS);
-  }, [trackHtuClicked]);
+  }, [trackHtuAction, userGender]);
 
   const next = useCallback(() => {
     if (phase === null) return;
-    trackHtuNextClicked(phase + 1);
+    trackHtuAction("htu_next_clicked", userGender, phase + 1);
     setPhase(phase + 1 < HOW_TO_USE_STEPS.length ? phase + 1 : null);
-  }, [phase, trackHtuNextClicked]);
+  }, [phase, trackHtuAction, userGender]);
 
   const dismiss = useCallback(() => {
     if (phase === null) return;
-    trackHtuDismissed(phase + 1);
+    trackHtuAction("htu_dismissed", userGender, phase + 1);
     setPhase(null);
-  }, [phase, trackHtuDismissed]);
+  }, [phase, trackHtuAction, userGender]);
 
   return (
     <>
