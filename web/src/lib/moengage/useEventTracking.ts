@@ -117,7 +117,7 @@ export function useEventTracking() {
         component_name: "community_htu",
         click_action: clickAction,
         user_gender: userGender,
-        ...(htuScreen !== undefined ? { item: { htu_screen: htuScreen } } : {}),
+        ...(htuScreen !== undefined ? { htu_screen: htuScreen } : {}),
       });
     },
     []
