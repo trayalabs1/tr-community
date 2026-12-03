@@ -49,7 +49,7 @@ export const EVENTS = {
       "component_name",
       "click_action",
       "user_gender",
-      "item",
+      "htu_screen",
     ],
   },
 } as const;
