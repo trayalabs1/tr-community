@@ -40,6 +40,18 @@ export const EVENTS = {
   share_post_community: {
     optional: ["post_type", "channel_id"],
   },
+  app_component_item_viewed: {
+    optional: ["page_name", "component_name", "user_gender"],
+  },
+  app_component_item_clicked: {
+    optional: [
+      "page_name",
+      "component_name",
+      "click_action",
+      "user_gender",
+      "htu_screen",
+    ],
+  },
 } as const;
 
 export type EventName = keyof typeof EVENTS;

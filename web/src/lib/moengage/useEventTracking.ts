@@ -5,6 +5,12 @@ import { useAccountGet } from "src/api/openapi-client/accounts";
 import { moengage } from "./utils";
 import type { EventName } from "./events";
 
+export type HtuGender = "M" | "F";
+export type HtuClickAction =
+  | "community_htu_clicked"
+  | "htu_next_clicked"
+  | "htu_dismissed";
+
 interface ProfileMetadata extends Record<string, unknown> {
   case_id?: string;
 }
@@ -91,6 +97,31 @@ export function useEventTracking() {
   const trackInfoClicked = useCallback(() => {
     trackEvent("community_info_clicked");
   }, [trackEvent]);
+
+  const trackHtuTooltipViewed = useCallback((userGender: HtuGender) => {
+    moengage.trackEvent("app_component_item_viewed", {
+      page_name: "community",
+      component_name: "community_htu_tooltip",
+      user_gender: userGender,
+    });
+  }, []);
+
+  const trackHtuAction = useCallback(
+    (
+      clickAction: HtuClickAction,
+      userGender: HtuGender,
+      htuScreen?: number
+    ) => {
+      moengage.trackEvent("app_component_item_clicked", {
+        page_name: "community",
+        component_name: "community_htu",
+        click_action: clickAction,
+        user_gender: userGender,
+        ...(htuScreen !== undefined ? { htu_screen: htuScreen } : {}),
+      });
+    },
+    []
+  );
 
   const trackMyPostsClicked = useCallback(() => {
     trackEvent("community_my_posts_clicked");
@@ -237,6 +268,8 @@ export function useEventTracking() {
     trackSearchClicked,
     trackSearchDone,
     trackInfoClicked,
+    trackHtuTooltipViewed,
+    trackHtuAction,
     trackMyPostsClicked,
     trackPostClicked,
     trackSubmitForReview,
