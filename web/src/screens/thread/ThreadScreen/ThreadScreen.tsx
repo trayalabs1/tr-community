@@ -1,5 +1,6 @@
 "use client";
 
+import { visibleTags } from "@/lib/thread/visibleTags";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Controller, ControllerProps } from "react-hook-form";
@@ -235,10 +236,10 @@ export function ThreadScreen(props: Props) {
             )}
 
             {/* Tags/Category */}
-            {(thread.category || (thread.tags && thread.tags.length > 0)) && (
+            {(thread.category || visibleTags(thread.tags).length > 0) && (
               <HStack gap="1" mb="4" flexWrap="wrap" alignItems="center">
                 {thread.category && <CategoryBadge category={thread.category} />}
-                {thread.tags?.map((tag) => (
+                {visibleTags(thread.tags).map((tag) => (
                   <styled.div
                     key={tag.name}
                     display="flex"
