@@ -1,6 +1,5 @@
 "use client";
 
-import { visibleTags } from "@/lib/thread/visibleTags";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Controller, ControllerProps } from "react-hook-form";
@@ -35,7 +34,6 @@ import { ThreadMenu } from "@/components/thread/ThreadMenu/ThreadMenu";
 import { TagListField } from "@/components/thread/ThreadTagList";
 import { FormErrorText } from "@/components/ui/FormErrorText";
 import { HeadingInput } from "@/components/ui/heading-input";
-import { VisibilityBadge } from "@/components/visibility/VisibilityBadge";
 import { HStack, LStack, VStack, WStack, styled } from "@/styled-system/jsx";
 import { PostImages } from "@/components/post/PostImages/PostImages";
 import { TRAYA_COLORS } from "@/theme/traya-colors";
@@ -236,10 +234,10 @@ export function ThreadScreen(props: Props) {
             )}
 
             {/* Tags/Category */}
-            {(thread.category || visibleTags(thread.tags).length > 0) && (
+            {(thread.category || (thread.tags && thread.tags.length > 0)) && (
               <HStack gap="1" mb="4" flexWrap="wrap" alignItems="center">
                 {thread.category && <CategoryBadge category={thread.category} />}
-                {visibleTags(thread.tags).map((tag) => (
+                {thread.tags?.map((tag) => (
                   <styled.div
                     key={tag.name}
                     display="flex"
@@ -328,9 +326,7 @@ export function ThreadScreen(props: Props) {
                     />
                   ) : null,
                 )
-                .otherwise(() => (
-                  <VisibilityBadge visibility={thread.visibility} />
-                ))}
+                .otherwise(() => null)}
             </HStack>
 
             <FormErrorText>{form.formState.errors.root?.message}</FormErrorText>

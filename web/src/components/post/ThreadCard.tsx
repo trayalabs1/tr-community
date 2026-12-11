@@ -1,4 +1,3 @@
-import { visibleTags } from "@/lib/thread/visibleTags";
 import Link from "next/link";
 import { memo, useState } from "react";
 
@@ -64,7 +63,6 @@ export const ThreadReferenceCard = memo(
     const chipCandidates = thread.quick_reply_chips?.candidates ?? [];
     const { postChip, isPosting, posted } = usePostReplyChip(thread);
 
-    const tags = visibleTags(thread.tags);
     const title = thread.title || thread.link?.title || "Untitled post";
 
     const hasReplied = (thread.reply_status?.replied ?? 0) > 0;
@@ -245,12 +243,12 @@ export const ThreadReferenceCard = memo(
             </>
           )}
 
-          {(!hideCategoryBadge && (thread.category || tags.length > 0)) || showReviewState ? (
+          {(!hideCategoryBadge && (thread.category || (thread.tags && thread.tags.length > 0))) || showReviewState ? (
             <styled.div display="flex" gap="1" flexWrap="wrap" alignItems="center">
               {!hideCategoryBadge && thread.category && (
                 <CategoryBadge category={thread.category} />
               )}
-              {!hideCategoryBadge && tags.map((tag) => (
+              {!hideCategoryBadge && thread.tags?.map((tag) => (
                 <styled.div
                   key={tag.name}
                   display="flex"
