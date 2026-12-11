@@ -1,4 +1,6 @@
-const HIDDEN_TAG_NAMES = new Set(["archived"]);
+import { Visibility } from "@/api/openapi-schema";
+
+const HIDDEN_TAG_NAMES = new Set<string>(Object.values(Visibility));
 
 export function visibleTags<T extends { name: string }>(
   tags: T[] | undefined,
