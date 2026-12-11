@@ -34,7 +34,6 @@ import { ThreadMenu } from "@/components/thread/ThreadMenu/ThreadMenu";
 import { TagListField } from "@/components/thread/ThreadTagList";
 import { FormErrorText } from "@/components/ui/FormErrorText";
 import { HeadingInput } from "@/components/ui/heading-input";
-import { VisibilityBadge } from "@/components/visibility/VisibilityBadge";
 import { HStack, LStack, VStack, WStack, styled } from "@/styled-system/jsx";
 import { PostImages } from "@/components/post/PostImages/PostImages";
 import { TRAYA_COLORS } from "@/theme/traya-colors";
@@ -327,9 +326,7 @@ export function ThreadScreen(props: Props) {
                     />
                   ) : null,
                 )
-                .otherwise(() => (
-                  <VisibilityBadge visibility={thread.visibility} />
-                ))}
+                .otherwise(() => null)}
             </HStack>
 
             <FormErrorText>{form.formState.errors.root?.message}</FormErrorText>
