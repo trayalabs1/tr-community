@@ -17,6 +17,10 @@ func TestQuickReplyChipsForDoubtChannel(t *testing.T) {
 	require.NotNil(t, chips)
 	assert.Equal(t, []string{"Same doubt", "Helpful"}, chips.Candidates)
 
+	female := quickReplyChipsFor(&thread.Thread{Channel: opt.New(channel.Channel{Slug: "traya-womens-community"})})
+	require.NotNil(t, female)
+	assert.Equal(t, []string{"Same doubt", "Helpful"}, female.Candidates)
+
 	bah := quickReplyChipsFor(&thread.Thread{
 		Channel: opt.New(channel.Channel{Slug: doubtChannelSlug}),
 		Post:    post.Post{Meta: map[string]any{"post_category": "BAH"}},
