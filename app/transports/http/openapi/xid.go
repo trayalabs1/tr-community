@@ -12,7 +12,6 @@ import (
 
 	"github.com/Southclaws/storyden/app/resources/account"
 	"github.com/Southclaws/storyden/app/resources/profile/profile_querier"
-	model "github.com/Southclaws/storyden/internal/ent"
 )
 
 var (
@@ -57,21 +56,21 @@ func IdentifierFrom(id xid.ID) *Identifier {
 // interchangably, the repository this uses should make heavy use of caching.
 func ResolveHandle(ctx context.Context, r *profile_querier.Querier, u AccountHandle) (account.AccountID, error) {
 	if id, err := xid.FromString(string(u)); err == nil {
-		a, err := r.GetByID(ctx, account.AccountID(id))
+		exists, err := r.ExistsByID(ctx, account.AccountID(id))
 		if err != nil {
-			if model.IsNotFound(err) {
-				// NOTE: In the unlikely chance that a user sets their handle to
-				// a valid XID string, this will produce a confusing result.
-				return account.AccountID(xid.NilID()), fault.Wrap(ErrNoAccountWithID, fctx.With(ctx), ftag.With(ftag.NotFound))
-			}
-
 			return account.AccountID(xid.NilID()), err
 		}
 
-		return account.AccountID(a.ID), nil
+		if !exists {
+			// NOTE: In the unlikely chance that a user sets their handle to
+			// a valid XID string, this will produce a confusing result.
+			return account.AccountID(xid.NilID()), fault.Wrap(ErrNoAccountWithID, fctx.With(ctx), ftag.With(ftag.NotFound))
+		}
+
+		return account.AccountID(id), nil
 	}
 
-	a, found, err := r.LookupByHandle(ctx, string(u))
+	id, found, err := r.LookupIDByHandle(ctx, string(u))
 	if err != nil {
 		return account.AccountID(xid.NilID()), err
 	}
@@ -80,7 +79,7 @@ func ResolveHandle(ctx context.Context, r *profile_querier.Querier, u AccountHan
 		return account.AccountID(xid.NilID()), fault.Wrap(ErrNoAccountWithHandle, fctx.With(ctx), ftag.With(ftag.NotFound))
 	}
 
-	return account.AccountID(a.ID), nil
+	return id, nil
 }
 
 func OptionalID(ctx context.Context, r *profile_querier.Querier, u *AccountHandle) (opt.Optional[account.AccountID], error) {

@@ -86,7 +86,7 @@ func (s *Reactor) Remove(ctx context.Context, reactID reaction.ReactID) error {
 		return fault.Wrap(err, fctx.With(ctx))
 	}
 
-	acc, err := s.accountQuerier.GetByID(ctx, accountID)
+	acc, err := s.accountQuerier.GetByIDForSession(ctx, accountID)
 	if err != nil {
 		return fault.Wrap(err, fctx.With(ctx))
 	}

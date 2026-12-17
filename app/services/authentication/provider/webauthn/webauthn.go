@@ -73,7 +73,7 @@ func (p *Provider) Login(ctx context.Context, handle, pubkey string) (*account.A
 }
 
 func (p *Provider) register(ctx context.Context, handle string, credential *webauthn.Credential, inviteCode opt.Optional[xid.ID]) (*account.Account, error) {
-	_, exists, err := p.accountQuery.LookupByHandle(ctx, handle)
+	_, exists, err := p.accountQuery.LookupByHandleSlim(ctx, handle)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -119,7 +119,7 @@ func (p *Provider) register(ctx context.Context, handle string, credential *weba
 }
 
 func (p *Provider) add(ctx context.Context, accountID account.AccountID, credential *webauthn.Credential) (*account.Account, error) {
-	acc, err := p.accountQuery.GetByID(ctx, accountID)
+	acc, err := p.accountQuery.GetByIDForSession(ctx, accountID)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}

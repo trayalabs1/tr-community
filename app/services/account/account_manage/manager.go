@@ -36,7 +36,7 @@ func (m *Manager) GetByID(ctx context.Context, targetID account.AccountID) (*acc
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	caller, err := m.accountQuery.GetByID(ctx, callerID)
+	caller, err := m.accountQuery.GetByIDForSession(ctx, callerID)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}

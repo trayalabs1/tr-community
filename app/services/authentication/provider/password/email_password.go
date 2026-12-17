@@ -34,7 +34,7 @@ func (p *Provider) RegisterWithEmail(ctx context.Context, email mail.Address, pa
 	}
 
 	if h, ok := handle.Get(); ok {
-		_, exists, err := p.accountQuery.LookupByHandle(ctx, h)
+		_, exists, err := p.accountQuery.LookupByHandleSlim(ctx, h)
 		if err != nil {
 			return nil, fault.Wrap(err, fctx.With(ctx), fmsg.With("failed to get account"))
 		}

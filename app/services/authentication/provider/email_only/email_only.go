@@ -87,7 +87,7 @@ func (p *Provider) Register(ctx context.Context, email mail.Address, handle opt.
 	}
 
 	if h, ok := handle.Get(); ok {
-		_, exists, err := p.accountQuery.LookupByHandle(ctx, h)
+		_, exists, err := p.accountQuery.LookupByHandleSlim(ctx, h)
 		if err != nil {
 			return nil, fault.Wrap(err, fctx.With(ctx))
 		}
