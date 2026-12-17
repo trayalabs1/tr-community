@@ -101,7 +101,6 @@ func (r *Repository) LookupCode(ctx context.Context, emailAddress mail.Address, 
 				email_ent.VerificationCode(code),
 			),
 		).
-		WithEmails().
 		WithAuthentication()
 
 	result, err := q.Only(ctx)
@@ -152,7 +151,7 @@ func (r *Repository) LookupAccount(ctx context.Context, emailAddress mail.Addres
 	q := r.db.Account.
 		Query().
 		Where(account_ent.HasEmailsWith(email_ent.EmailAddress(emailAddress.Address))).
-		WithEmails().
+		WithEmails(account.SelectEmailFields).
 		WithAuthentication().
 		WithAccountRoles(func(arq *ent.AccountRolesQuery) { arq.WithRole() }).
 		WithTags()

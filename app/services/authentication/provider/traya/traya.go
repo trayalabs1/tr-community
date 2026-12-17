@@ -334,7 +334,7 @@ func (p *Provider) generateUniqueHandle(ctx context.Context, firstName, phoneNum
 	for i := 0; i < handleGenerationAttempts; i++ {
 		candidate := generateHandle(firstName, phoneNumber)
 
-		_, exists, err := p.accountQuery.LookupByHandle(ctx, candidate)
+		_, exists, err := p.accountQuery.LookupByHandleSlim(ctx, candidate)
 		if err != nil {
 			p.logger.Warn("handle availability lookup failed during generation",
 				slog.String("candidate", candidate),

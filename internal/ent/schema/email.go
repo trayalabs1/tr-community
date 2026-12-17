@@ -7,6 +7,7 @@ import (
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 	"github.com/rs/xid"
 )
 
@@ -44,6 +45,12 @@ func (Email) Fields() []ent.Field {
 			Default(false).
 			Annotations(entsql.Default("false")).
 			Comment("Whether this email has been verified to be owned by the account via a token send+verify process"),
+	}
+}
+
+func (Email) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("account_id"),
 	}
 }
 

@@ -321,7 +321,7 @@ func (s *Registrar) GetOrCreateViaHandle(
 		}
 	}
 
-	handleOwner, handleExists, err := s.accountQuerier.LookupByHandle(ctx, handle)
+	handleOwner, handleExists, err := s.accountQuerier.LookupByHandleSlim(ctx, handle)
 	if err != nil {
 		return nil, fault.Wrap(err,
 			fctx.With(ctx),

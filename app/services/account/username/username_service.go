@@ -78,7 +78,7 @@ func (s *Service) CheckAvailability(ctx context.Context, username string) (bool,
 	}
 
 	// Double-check in DB (Redis might be stale or miss)
-	_, exists, err := s.accountQuery.LookupByHandle(ctx, username)
+	_, exists, err := s.accountQuery.LookupByHandleSlim(ctx, username)
 	if err != nil {
 		return false, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -101,7 +101,7 @@ func (s *Service) SetUsername(ctx context.Context, accountID account.AccountID, 
 	}
 
 	// Get current account
-	acc, err := s.accountQuery.GetByID(ctx, accountID)
+	acc, err := s.accountQuery.GetByIDForSession(ctx, accountID)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
