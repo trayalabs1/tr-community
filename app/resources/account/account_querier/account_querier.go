@@ -39,8 +39,7 @@ func (d *Querier) GetByID(ctx context.Context, id account.AccountID) (*account.A
 			iq.WithCreator(func(aq *ent.AccountQuery) {
 				aq.WithAccountRoles(func(arq *ent.AccountRolesQuery) { arq.WithRole() })
 			})
-		}).
-		WithAuthentication()
+		})
 
 	result, err := q.Only(ctx)
 	if err != nil {
@@ -136,8 +135,7 @@ func (d *Querier) LookupByHandle(ctx context.Context, handle string) (*account.A
 			iq.WithCreator(func(aq *ent.AccountQuery) {
 				aq.WithAccountRoles(func(arq *ent.AccountRolesQuery) { arq.WithRole() })
 			})
-		}).
-		WithAuthentication()
+		})
 
 	result, err := q.Only(ctx)
 	if err != nil {
