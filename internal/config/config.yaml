@@ -128,6 +128,20 @@
 
         Typically, in a containerised environment, this should be all interfaces (`0.0.0.0`.)
 
+    - env: "PPROF_ENABLED"
+      name: PprofEnabled
+      type: bool
+      default: "false"
+      description: |-
+        When `true`, a separate HTTP server exposing the Go `net/http/pprof` profiling endpoints is started on `PPROF_LISTEN_ADDR`. It is never served on the public listener. Intended for diagnosing memory and goroutine issues in production via `kubectl port-forward`.
+
+    - env: "PPROF_LISTEN_ADDR"
+      name: PprofListenAddr
+      type: string
+      default: "127.0.0.1:6060"
+      description: |-
+        The address the pprof server listens on when `PPROF_ENABLED` is `true`. Keep this bound to loopback so it is only reachable from inside the container.
+
     - env: "PUBLIC_WEB_ADDRESS"
       name: PublicWebAddress
       type: net/url.URL
