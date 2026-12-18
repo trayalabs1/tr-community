@@ -39,7 +39,7 @@ func (h *Invitations) InvitationList(ctx context.Context, request openapi.Invita
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	acc, err := h.accountQuerier.GetByID(ctx, session)
+	acc, err := h.accountQuerier.GetByIDForSession(ctx, session)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -82,7 +82,7 @@ func (h *Invitations) InvitationCreate(ctx context.Context, request openapi.Invi
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	acc, err := h.accountQuerier.GetByID(ctx, session)
+	acc, err := h.accountQuerier.GetByIDForSession(ctx, session)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -103,7 +103,7 @@ func (h *Invitations) InvitationDelete(ctx context.Context, request openapi.Invi
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	acc, err := h.accountQuerier.GetByID(ctx, session)
+	acc, err := h.accountQuerier.GetByIDForSession(ctx, session)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
