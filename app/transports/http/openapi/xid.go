@@ -56,7 +56,7 @@ func IdentifierFrom(id xid.ID) *Identifier {
 // interchangably, the repository this uses should make heavy use of caching.
 func ResolveHandle(ctx context.Context, r *profile_querier.Querier, u AccountHandle) (account.AccountID, error) {
 	if id, err := xid.FromString(string(u)); err == nil {
-		exists, err := r.Exists(ctx, account.AccountID(id))
+		exists, err := r.ExistsByID(ctx, account.AccountID(id))
 		if err != nil {
 			return account.AccountID(xid.NilID()), err
 		}

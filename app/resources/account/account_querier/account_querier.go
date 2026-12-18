@@ -34,7 +34,7 @@ func (d *Querier) GetByID(ctx context.Context, id account.AccountID) (*account.A
 		Query().
 		Where(account_ent.ID(xid.ID(id))).
 		WithTags().
-		WithEmails().
+		WithEmails(account.SelectEmailFields).
 		WithInvitedBy(func(iq *ent.InvitationQuery) {
 			iq.WithCreator(func(aq *ent.AccountQuery) {
 				aq.WithAccountRoles(func(arq *ent.AccountRolesQuery) { arq.WithRole() })
@@ -65,9 +65,26 @@ func (d *Querier) GetByID(ctx context.Context, id account.AccountID) (*account.A
 }
 
 func (d *Querier) GetByIDForSession(ctx context.Context, id account.AccountID) (*account.AccountWithEdges, error) {
+	return d.getSlim(ctx, account_ent.ID(xid.ID(id)))
+}
+
+func (d *Querier) LookupByHandleSlim(ctx context.Context, handle string) (*account.AccountWithEdges, bool, error) {
+	acc, err := d.getSlim(ctx, account_ent.Handle(handle))
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, false, nil
+		}
+
+		return nil, false, err
+	}
+
+	return acc, true, nil
+}
+
+func (d *Querier) getSlim(ctx context.Context, where entpredicate.Account) (*account.AccountWithEdges, error) {
 	result, err := d.db.Account.
 		Query().
-		Where(account_ent.ID(xid.ID(id))).
+		Where(where).
 		Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
@@ -114,7 +131,7 @@ func (d *Querier) LookupByHandle(ctx context.Context, handle string) (*account.A
 		Query().
 		Where(account_ent.Handle(handle)).
 		WithTags().
-		WithEmails().
+		WithEmails(account.SelectEmailFields).
 		WithInvitedBy(func(iq *ent.InvitationQuery) {
 			iq.WithCreator(func(aq *ent.AccountQuery) {
 				aq.WithAccountRoles(func(arq *ent.AccountRolesQuery) { arq.WithRole() })

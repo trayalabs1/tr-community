@@ -29,7 +29,7 @@ func (p *Provider) RegisterWithHandle(ctx context.Context, handle string, passwo
 			fmsg.WithDesc("too short", "Password must be at least 8 characters."))
 	}
 
-	_, exists, err := p.accountQuery.LookupByHandle(ctx, handle)
+	_, exists, err := p.accountQuery.LookupByHandleSlim(ctx, handle)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx), fmsg.With("failed to get account"))
 	}
@@ -64,7 +64,7 @@ func (b *Provider) LoginWithHandle(ctx context.Context, handle string, password 
 			fmsg.WithDesc("too short", "Password must be at least 8 characters."))
 	}
 
-	acc, exists, err := b.accountQuery.LookupByHandle(ctx, handle)
+	acc, exists, err := b.accountQuery.LookupByHandleSlim(ctx, handle)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx), fmsg.With("failed to get account"))
 	}

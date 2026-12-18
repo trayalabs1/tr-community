@@ -317,7 +317,7 @@ func (h *Accounts) AccountRemoveRole(ctx context.Context, request openapi.Accoun
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	acc, found, err := h.accountQuery.LookupByHandle(ctx, request.AccountHandle)
+	acc, found, err := h.accountQuery.LookupByHandleSlim(ctx, request.AccountHandle)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -354,7 +354,7 @@ func (h *Accounts) AccountAddRole(ctx context.Context, request openapi.AccountAd
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	acc, found, err := h.accountQuery.LookupByHandle(ctx, request.AccountHandle)
+	acc, found, err := h.accountQuery.LookupByHandleSlim(ctx, request.AccountHandle)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -393,7 +393,7 @@ func (h *Accounts) AccountRoleSetBadge(ctx context.Context, request openapi.Acco
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	acc, err := h.accountQuery.GetByID(ctx, accountID)
+	acc, err := h.accountQuery.GetByIDForSession(ctx, accountID)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -427,7 +427,7 @@ func (h *Accounts) AccountRoleRemoveBadge(ctx context.Context, request openapi.A
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	acc, err := h.accountQuery.GetByID(ctx, accountID)
+	acc, err := h.accountQuery.GetByIDForSession(ctx, accountID)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
