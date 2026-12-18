@@ -183,7 +183,8 @@ func (r *Repository) CountByChannels(ctx context.Context, channelIDs ...xid.ID) 
 func (r *Repository) CountByChannel(ctx context.Context, channelID xid.ID) (int, error) {
 	count, err := r.db.ChannelMembership.Query().
 		Where(ent_membership.ChannelID(channelID)).
-		Count(ctx)
+		Aggregate(ent.Count()).
+		Int(ctx)
 	if err != nil {
 		return 0, fault.Wrap(err, fctx.With(ctx))
 	}
