@@ -2,7 +2,9 @@ package channel
 
 import (
 	"context"
+	"log/slog"
 
+	"github.com/Southclaws/dt"
 	"github.com/Southclaws/fault"
 	"github.com/Southclaws/fault/fctx"
 	"github.com/Southclaws/fault/fmsg"
@@ -53,17 +55,20 @@ type service struct {
 	channel_repo    *channel.Repository
 	membership_repo *channel_membership.Repository
 	bus             *pubsub.Bus
+	logger          *slog.Logger
 }
 
 func New(
 	channel_repo *channel.Repository,
 	membership_repo *channel_membership.Repository,
 	bus *pubsub.Bus,
+	logger *slog.Logger,
 ) Service {
 	return &service{
 		channel_repo:    channel_repo,
 		membership_repo: membership_repo,
 		bus:             bus,
+		logger:          logger,
 	}
 }
 
@@ -168,13 +173,23 @@ func (s *service) GetUserChannels(ctx context.Context, accountID account.Account
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	channels := make([]*channel.Channel, 0, len(channelIDs))
+	byID, err := s.channel_repo.GetMany(ctx, dt.Map(channelIDs, func(id xid.ID) channel.ChannelID {
+		return channel.ChannelID(id)
+	})...)
+	if err != nil {
+		s.logger.Error("failed to fetch channels for account",
+			slog.String("account_id", xid.ID(accountID).String()),
+			slog.Int("channel_count", len(channelIDs)),
+			slog.String("error", err.Error()),
+		)
+		return []*channel.Channel{}, nil
+	}
+
+	channels := make([]*channel.Channel, 0, len(byID))
 	for _, channelID := range channelIDs {
-		ch, err := s.channel_repo.Get(ctx, channel.ChannelID(channelID))
-		if err != nil {
-			continue
+		if ch, ok := byID[channelID]; ok {
+			channels = append(channels, ch)
 		}
-		channels = append(channels, ch)
 	}
 
 	return channels, nil
