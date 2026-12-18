@@ -153,6 +153,33 @@ func (r *Repository) ListByChannelPaginated(ctx context.Context, channelID xid.I
 	return dt.MapErr(memberships, FromModel)
 }
 
+func (r *Repository) CountByChannels(ctx context.Context, channelIDs ...xid.ID) (map[xid.ID]int, error) {
+	counts := make(map[xid.ID]int, len(channelIDs))
+	if len(channelIDs) == 0 {
+		return counts, nil
+	}
+
+	var rows []struct {
+		ChannelID xid.ID `json:"channel_id"`
+		Count     int    `json:"count"`
+	}
+
+	err := r.db.ChannelMembership.Query().
+		Where(ent_membership.ChannelIDIn(channelIDs...)).
+		GroupBy(ent_membership.FieldChannelID).
+		Aggregate(ent.Count()).
+		Scan(ctx, &rows)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	for _, row := range rows {
+		counts[row.ChannelID] = row.Count
+	}
+
+	return counts, nil
+}
+
 func (r *Repository) CountByChannel(ctx context.Context, channelID xid.ID) (int, error) {
 	count, err := r.db.ChannelMembership.Query().
 		Where(ent_membership.ChannelID(channelID)).
