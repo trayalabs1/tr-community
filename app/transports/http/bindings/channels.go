@@ -2,6 +2,7 @@ package bindings
 
 import (
 	"context"
+	"log/slog"
 	"net/url"
 	"strconv"
 	"time"
@@ -51,6 +52,7 @@ type Channels struct {
 	accountQuery    *account_querier.Querier
 	profileQuery    *profile_querier.Querier
 	ranker          *ranker.Ranker
+	logger          *slog.Logger
 }
 
 func NewChannels(
@@ -66,6 +68,7 @@ func NewChannels(
 	accountQuery *account_querier.Querier,
 	profileQuery *profile_querier.Querier,
 	ranker *ranker.Ranker,
+	logger *slog.Logger,
 ) Channels {
 	return Channels{
 		channel_svc:     channel_svc,
@@ -80,6 +83,7 @@ func NewChannels(
 		accountQuery:    accountQuery,
 		profileQuery:    profileQuery,
 		ranker:          ranker,
+		logger:          logger,
 	}
 }
 
@@ -94,21 +98,21 @@ func (c Channels) ChannelList(ctx context.Context, request openapi.ChannelListRe
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	// Fetch member counts for each channel
-	memberCounts := make(map[string]int)
-	for _, ch := range channels {
-		count, err := c.membership_repo.CountByChannel(ctx, xid.ID(ch.ID))
-		if err != nil {
-			// Log error but continue with count as 0
-			count = 0
-		}
-		memberCounts[ch.ID.String()] = count
+	channelIDs := dt.Map(channels, func(ch *channel.Channel) xid.ID { return xid.ID(ch.ID) })
+
+	memberCounts, err := c.membership_repo.CountByChannels(ctx, channelIDs...)
+	if err != nil {
+		c.logger.Error("failed to count channel members",
+			slog.Int("channel_count", len(channelIDs)),
+			slog.String("error", err.Error()),
+		)
+		memberCounts = map[xid.ID]int{}
 	}
 
 	return openapi.ChannelList200JSONResponse{
 		ChannelListOKJSONResponse: openapi.ChannelListOKJSONResponse{
 			Channels: dt.Map(channels, func(ch *channel.Channel) openapi.Channel {
-				return serialiseChannelWithMemberCount(ch, memberCounts[ch.ID.String()])
+				return serialiseChannelWithMemberCount(ch, memberCounts[xid.ID(ch.ID)])
 			}),
 		},
 	}, nil
