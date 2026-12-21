@@ -15,11 +15,13 @@ import {
   Account,
   CategoryListOKResponse,
   Channel,
+  Permission,
   ThreadListOKResponse,
   ThreadReference,
 } from "@/api/openapi-schema";
 import { ChannelMobileHeader } from "@/components/channel/ChannelMobileHeader";
 import { ChannelFilterBar } from "@/components/channel/ChannelFilterBar";
+import { hasPermission } from "@/utils/permissions";
 import { canSeeExplore } from "@/lib/learning/access";
 import { FeedTab } from "@/components/channel/FeedTabs";
 import { LearningFrame } from "@/components/channel/LearningFrame";
@@ -47,6 +49,7 @@ export function ChannelScreen(props: Props) {
   const exploreEnabled = canSeeExplore(
     (props.session?.meta as Record<string, unknown> | undefined)?.["case_id"],
     props.channel.slug,
+    hasPermission(props.session, Permission.ADMINISTRATOR),
   );
   const activeTab: FeedTab = exploreEnabled ? selectedTab : "feed";
   const [selectedCategorySlug, setSelectedCategorySlug] = useState<string | null>(null);
