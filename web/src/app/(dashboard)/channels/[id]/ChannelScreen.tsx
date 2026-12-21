@@ -14,6 +14,8 @@ import {
 import { Account, Channel, ThreadReference } from "@/api/openapi-schema";
 import { ChannelMobileHeader } from "@/components/channel/ChannelMobileHeader";
 import { ChannelFilterBar } from "@/components/channel/ChannelFilterBar";
+import { FeedTab } from "@/components/channel/FeedTabs";
+import { LearningFrame } from "@/components/channel/LearningFrame";
 import { CategoryExploreCarousel } from "@/components/channel/CategoryExploreCarousel";
 import { parsePromptNudges } from "@/components/feed/PromptNudge/prompts";
 import { ThreadReferenceCard } from "@/components/post/ThreadCard";
@@ -32,6 +34,7 @@ type Props = {
 export function ChannelScreen(props: Props) {
   const permissions = useChannelPermissions(props.channel.id);
   const promptNudges = parsePromptNudges(props.channel.meta);
+  const [activeTab, setActiveTab] = useState<FeedTab>("feed");
   const [selectedCategorySlug, setSelectedCategorySlug] = useState<string | null>(null);
   const [selectedPrimaryTopic, setSelectedPrimaryTopic] = useState<string | null>(null);
   const [selectedVisibility, setSelectedVisibility] = useState<string | null>(null);
@@ -184,8 +187,13 @@ export function ChannelScreen(props: Props) {
         selectedPrimaryTopic={selectedPrimaryTopic}
         onPrimaryTopicChange={setSelectedPrimaryTopic}
         hasUnreadNotifications={props.hasUnreadNotifications}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
       />
 
+      {activeTab === "explore" ? (
+        <LearningFrame />
+      ) : (
       <LStack gap="6" p="4" pt={{ base: "0", md: "4" }}>
 
       {/* Admin Filter Bar (visibility / date / streak) + Settings on the same row — desktop only; mobile uses FeedFilterChips */}
@@ -325,6 +333,7 @@ export function ChannelScreen(props: Props) {
         )}
       </VStack>
       </LStack>
+      )}
     </styled.div>
   );
 }
