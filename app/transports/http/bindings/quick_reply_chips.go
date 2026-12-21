@@ -28,8 +28,8 @@ var doubtChannelSlugs = map[string]bool{
 }
 
 var doubtChannelChips = []string{
-	"Same doubt",
-	"Helpful",
+	"Same doubt 🤔",
+	"Helpful 👍",
 }
 
 func quickReplyChipsFor(t *thread.Thread) *openapi.QuickReplyChips {
