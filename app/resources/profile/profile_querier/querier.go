@@ -65,6 +65,28 @@ func (d *Querier) GetByID(ctx context.Context, id account.AccountID) (*profile.P
 	return acc, nil
 }
 
+func (d *Querier) Exists(ctx context.Context, id account.AccountID) (bool, error) {
+	exists, err := d.db.Account.Query().Where(account_ent.ID(xid.ID(id))).Exist(ctx)
+	if err != nil {
+		return false, fault.Wrap(err, fctx.With(ctx), ftag.With(ftag.Internal))
+	}
+
+	return exists, nil
+}
+
+func (d *Querier) LookupIDByHandle(ctx context.Context, handle string) (account.AccountID, bool, error) {
+	id, err := d.db.Account.Query().Where(account_ent.Handle(handle)).OnlyID(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return account.AccountID(xid.NilID()), false, nil
+		}
+
+		return account.AccountID(xid.NilID()), false, fault.Wrap(err, fctx.With(ctx), ftag.With(ftag.Internal))
+	}
+
+	return account.AccountID(id), true, nil
+}
+
 func (d *Querier) LookupByHandle(ctx context.Context, handle string) (*profile.Public, bool, error) {
 	q := d.db.Account.
 		Query().
@@ -100,28 +122,6 @@ func (d *Querier) LookupByHandle(ctx context.Context, handle string) (*profile.P
 	}
 
 	return acc, true, nil
-}
-
-func (d *Querier) ExistsByID(ctx context.Context, id account.AccountID) (bool, error) {
-	exists, err := d.db.Account.Query().Where(account_ent.ID(xid.ID(id))).Exist(ctx)
-	if err != nil {
-		return false, fault.Wrap(err, fctx.With(ctx), ftag.With(ftag.Internal))
-	}
-
-	return exists, nil
-}
-
-func (d *Querier) LookupIDByHandle(ctx context.Context, handle string) (account.AccountID, bool, error) {
-	id, err := d.db.Account.Query().Where(account_ent.Handle(handle)).OnlyID(ctx)
-	if err != nil {
-		if ent.IsNotFound(err) {
-			return account.AccountID(xid.NilID()), false, nil
-		}
-
-		return account.AccountID(xid.NilID()), false, fault.Wrap(err, fctx.With(ctx), ftag.With(ftag.Internal))
-	}
-
-	return account.AccountID(id), true, nil
 }
 
 func (d *Querier) GetMany(ctx context.Context, ids ...account.AccountID) ([]*profile.Public, error) {
