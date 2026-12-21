@@ -16,6 +16,7 @@ import { parsePromptNudges } from "@/components/feed/PromptNudge/prompts";
 import { TRAYA_COLORS } from "@/theme/traya-colors";
 import { UsersPostedToday } from "@/components/feed/QuickShare/UsersPostedToday";
 import { HowToUseButton } from "@/components/channel/HowToUse/HowToUse";
+import { FeedTabs, FeedTab } from "@/components/channel/FeedTabs";
 import { ThreadCreateTrigger } from "@/components/thread/ThreadCreate/ThreadCreateTrigger";
 
 type ChannelMobileHeaderProps = {
@@ -27,6 +28,8 @@ type ChannelMobileHeaderProps = {
   selectedPrimaryTopic: string | null;
   onPrimaryTopicChange: (topic: string | null) => void;
   hasUnreadNotifications?: boolean;
+  activeTab: FeedTab;
+  onTabChange: (tab: FeedTab) => void;
 };
 
 export function ChannelMobileHeader({
@@ -38,6 +41,8 @@ export function ChannelMobileHeader({
   selectedPrimaryTopic,
   onPrimaryTopicChange,
   hasUnreadNotifications = false,
+  activeTab,
+  onTabChange,
 }: ChannelMobileHeaderProps) {
   const canManagePosts = hasPermission(session, Permission.MANAGE_POSTS);
   const isScrolledDown = useIsScrolledDown();
@@ -112,6 +117,9 @@ export function ChannelMobileHeader({
           </HStack>
         </HStack>
 
+        <FeedTabs value={activeTab} onChange={onTabChange} />
+
+        {activeTab === "feed" && (
         <VStack alignItems="start" gap="4" width="full" px="4" pt="3" pb="3">
           <styled.h1
             fontWeight="semibold"
@@ -134,8 +142,11 @@ export function ChannelMobileHeader({
             <UsersPostedToday signedIn={Boolean(session)} channelID={channel.id} />
           </Collapsible>
         </VStack>
+        )}
       </VStack>
 
+      {activeTab === "feed" && (
+      <>
       {/* Filter Chips — hidden for admins on desktop (they use the admin Filters bar) */}
       <styled.div
         display={canManagePosts ? { base: "block", md: "none" } : "block"}
@@ -151,6 +162,8 @@ export function ChannelMobileHeader({
           />
         </Collapsible>
       </styled.div>
+      </>
+      )}
     </VStack>
   );
 }
