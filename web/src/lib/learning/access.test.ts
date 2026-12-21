@@ -30,4 +30,9 @@ test("rejects missing case id or channel", () => {
   assert.is(canSeeExplore("0abc", undefined), false);
 });
 
+test("rejects admins even when case id and channel match", () => {
+  assert.is(canSeeExplore("0abc-1111", "month-1-warriors", true), false);
+  assert.is(canSeeExplore("0abc-1111", "month-1-warriors", false), true);
+});
+
 test.run();
