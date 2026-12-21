@@ -30,6 +30,7 @@ type ChannelMobileHeaderProps = {
   hasUnreadNotifications?: boolean;
   activeTab: FeedTab;
   onTabChange: (tab: FeedTab) => void;
+  showTabs: boolean;
 };
 
 export function ChannelMobileHeader({
@@ -43,6 +44,7 @@ export function ChannelMobileHeader({
   hasUnreadNotifications = false,
   activeTab,
   onTabChange,
+  showTabs,
 }: ChannelMobileHeaderProps) {
   const canManagePosts = hasPermission(session, Permission.MANAGE_POSTS);
   const isScrolledDown = useIsScrolledDown();
@@ -117,7 +119,7 @@ export function ChannelMobileHeader({
           </HStack>
         </HStack>
 
-        <FeedTabs value={activeTab} onChange={onTabChange} />
+        {showTabs && <FeedTabs value={activeTab} onChange={onTabChange} />}
 
         {activeTab === "feed" && (
         <VStack alignItems="start" gap="4" width="full" px="4" pt="3" pb="3">
