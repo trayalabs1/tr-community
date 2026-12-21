@@ -2,13 +2,13 @@ const STORAGE_KEY = "traya_token";
 
 export function saveTrayaToken(token: string) {
   try {
-    window.localStorage.setItem(STORAGE_KEY, token);
+    window.sessionStorage.setItem(STORAGE_KEY, token);
   } catch {}
 }
 
 export function readTrayaToken(): string | null {
   try {
-    return window.localStorage.getItem(STORAGE_KEY);
+    return window.sessionStorage.getItem(STORAGE_KEY);
   } catch {
     return null;
   }
