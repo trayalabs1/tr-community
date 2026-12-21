@@ -17,14 +17,14 @@ test.after(() => {
 test("puts the token in the path with embed flags", () => {
   assert.is(
     buildLearningURL("abc.def", "traya_heroes"),
-    "https://learning.example.com/abc.def?version=v2&cross=no&preventBack=true&section=traya_heroes",
+    "https://learning.example.com/abc.def?version=v2&cross=no&preventBack=true&hideHeader=true&section=traya_heroes",
   );
 });
 
 test("omits the token path when signed out", () => {
   assert.is(
     buildLearningURL(null),
-    "https://learning.example.com?version=v2&cross=no&preventBack=true",
+    "https://learning.example.com?version=v2&cross=no&preventBack=true&hideHeader=true",
   );
 });
 

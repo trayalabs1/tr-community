@@ -22,6 +22,7 @@ export function buildLearningURL(token: string | null, section?: string): string
     version: "v2",
     cross: "no",
     preventBack: "true",
+    hideHeader: "true",
   });
   if (section) params.set("section", section);
 
