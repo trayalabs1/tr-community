@@ -36,8 +36,7 @@ func (d *Querier) GetByID(ctx context.Context, id account.AccountID) (*profile.P
 			iq.WithCreator(func(aq *ent.AccountQuery) {
 				aq.WithAccountRoles(func(arq *ent.AccountRolesQuery) { arq.WithRole() })
 			})
-		}).
-		WithAuthentication()
+		})
 
 	result, err := q.Only(ctx)
 	if err != nil {
