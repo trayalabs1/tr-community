@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { saveTrayaToken } from "@/lib/learning/token";
 import { useAuthTrayaToken, usernameSet } from "@/api/openapi-client/auth";
 import { useAccountGet } from "@/api/openapi-client/accounts";
 import { channelList } from "@/api/openapi-client/channels";
@@ -125,6 +126,7 @@ export function LandingScreen({ token, share, streakCount, rewardCoins, category
     handle(
       async () => {
         await trigger();
+        saveTrayaToken(token);
         const account = await mutateAccount();
         const hasTempHandle = account?.handle?.startsWith("temp_");
         const hasNoHandle = !account?.handle;
@@ -170,6 +172,7 @@ export function LandingScreen({ token, share, streakCount, rewardCoins, category
     handle(
       async () => {
         await trigger();
+        saveTrayaToken(token);
         const account = await mutateAccount();
         const hasTempHandle = account?.handle?.startsWith("temp_");
         const hasNoHandle = !account?.handle;
