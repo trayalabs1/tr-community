@@ -9,6 +9,7 @@ export function LearningFrame() {
   const [src, setSrc] = useState<string | null | undefined>(undefined);
 
   useEffect(() => {
+    console.log("[learning] NEXT_PUBLIC_LEARNING_URL =", process.env["NEXT_PUBLIC_LEARNING_URL"]);
     setSrc(buildLearningURL(readTrayaToken()));
   }, []);
 
