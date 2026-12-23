@@ -41,7 +41,6 @@ type Account struct {
 type AccountWithEdges struct {
 	Account
 	Roles          held.Roles
-	Auths          []string
 	EmailAddresses []*EmailAddress
 	VerifiedStatus VerifiedStatus
 	InvitedBy      opt.Optional[Account]
