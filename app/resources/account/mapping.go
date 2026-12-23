@@ -10,6 +10,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/account/role/held"
 	"github.com/Southclaws/storyden/app/resources/datagraph"
 	"github.com/Southclaws/storyden/internal/ent"
+	email_ent "github.com/Southclaws/storyden/internal/ent/email"
 )
 
 func MapRef(a *ent.Account) (*Account, error) {
@@ -92,6 +93,12 @@ func MapAccount(roles held.Roles) func(a *ent.Account) (*AccountWithEdges, error
 			ExternalLinks:  links,
 		}, nil
 	}
+}
+
+// SelectEmailFields narrows an eager-loaded emails edge to the columns MapEmail
+// reads. Ent always adds id, and account_id for edge association.
+func SelectEmailFields(q *ent.EmailQuery) {
+	q.Select(email_ent.FieldEmailAddress, email_ent.FieldVerified)
 }
 
 func MapEmail(in *ent.Email) *EmailAddress {

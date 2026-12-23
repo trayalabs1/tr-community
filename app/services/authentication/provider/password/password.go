@@ -92,7 +92,7 @@ func (b *Provider) AddPassword(ctx context.Context, aid account.AccountID, passw
 			fmsg.WithDesc("too short", "Password must be at least 8 characters."))
 	}
 
-	acc, err := b.accountQuery.GetByID(ctx, aid)
+	acc, err := b.accountQuery.GetByIDForSession(ctx, aid)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx), fmsg.With("failed to get account"))
 	}
@@ -124,7 +124,7 @@ func (b *Provider) UpdatePassword(ctx context.Context, aid account.AccountID, ol
 			fmsg.WithDesc("too short", "Password must be at least 8 characters."))
 	}
 
-	a, err := b.accountQuery.GetByID(ctx, aid)
+	a, err := b.accountQuery.GetByIDForSession(ctx, aid)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx), fmsg.With("failed to get account"))
 	}

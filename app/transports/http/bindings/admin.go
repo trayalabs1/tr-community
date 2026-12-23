@@ -304,7 +304,7 @@ func (i *Admin) AdminAccountBanCreate(ctx context.Context, request openapi.Admin
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	acc, err := i.accountQuery.GetByID(ctx, accountID)
+	acc, err := i.accountQuery.GetByIDForSession(ctx, accountID)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -336,7 +336,7 @@ func (i *Admin) AdminAccountBanRemove(ctx context.Context, request openapi.Admin
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	acc, err := i.accountQuery.GetByID(ctx, accountID)
+	acc, err := i.accountQuery.GetByIDForSession(ctx, accountID)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}

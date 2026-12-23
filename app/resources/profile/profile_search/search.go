@@ -134,7 +134,6 @@ func New(db *ent.Client) *Querier {
 func (d *Querier) Search(ctx context.Context, params pagination.Parameters, filters ...Filter) (*pagination.Result[*profile.Public], error) {
 	q := d.db.Account.Query().
 		WithTags().
-		WithEmails().
 		WithInvitedBy(func(iq *ent.InvitationQuery) {
 			iq.WithCreator()
 		})

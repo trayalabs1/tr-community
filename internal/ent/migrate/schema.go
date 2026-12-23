@@ -533,6 +533,13 @@ var (
 				OnDelete:   schema.Cascade,
 			},
 		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "email_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{EmailsColumns[5]},
+			},
+		},
 	}
 	// EventsColumns holds the columns for the "events" table.
 	EventsColumns = []*schema.Column{

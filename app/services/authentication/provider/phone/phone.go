@@ -193,7 +193,7 @@ func (b *Provider) Link(_ string) (string, error) {
 }
 
 func (p *Provider) Login(ctx context.Context, handle string, onetimecode string) (*account.Account, error) {
-	acc, exists, err := p.account.LookupByHandle(ctx, handle)
+	acc, exists, err := p.account.LookupByHandleSlim(ctx, handle)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}

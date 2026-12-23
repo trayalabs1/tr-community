@@ -30,7 +30,6 @@ func (d *Querier) GetByID(ctx context.Context, id account.AccountID) (*profile.P
 		Query().
 		Where(account_ent.ID(xid.ID(id))).
 		WithTags().
-		WithEmails().
 		WithAccountRoles(func(arq *ent.AccountRolesQuery) { arq.WithRole() }).
 		WithInvitedBy(func(iq *ent.InvitationQuery) {
 			iq.WithCreator(func(aq *ent.AccountQuery) {
