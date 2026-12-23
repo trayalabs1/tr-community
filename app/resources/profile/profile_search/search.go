@@ -136,8 +136,7 @@ func (d *Querier) Search(ctx context.Context, params pagination.Parameters, filt
 		WithTags().
 		WithInvitedBy(func(iq *ent.InvitationQuery) {
 			iq.WithCreator()
-		}).
-		WithAuthentication()
+		})
 
 	for _, fn := range filters {
 		fn(q)

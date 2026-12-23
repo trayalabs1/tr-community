@@ -48,19 +48,10 @@ func MapAccount(roles held.Roles) func(a *ent.Account) (*AccountWithEdges, error
 			return nil, err
 		}
 
-		authsEdge, err := a.Edges.AuthenticationOrErr()
-		if err != nil {
-			return nil, err
-		}
-
 		emailsEdge, err := a.Edges.EmailsOrErr()
 		if err != nil {
 			return nil, err
 		}
-
-		auths := dt.Map(authsEdge, func(a *ent.Authentication) string {
-			return a.Service
-		})
 
 		verifiedStatus := VerifiedStatusNone
 		if len(dt.Filter(emailsEdge, func(e *ent.Email) bool { return e.Verified })) > 0 {
@@ -96,7 +87,6 @@ func MapAccount(roles held.Roles) func(a *ent.Account) (*AccountWithEdges, error
 		return &AccountWithEdges{
 			Account:        *ref,
 			Roles:          roles,
-			Auths:          auths,
 			EmailAddresses: emails,
 			VerifiedStatus: verifiedStatus,
 			InvitedBy:      invitedBy,

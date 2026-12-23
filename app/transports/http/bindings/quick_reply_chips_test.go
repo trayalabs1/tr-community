@@ -15,7 +15,11 @@ import (
 func TestQuickReplyChipsForDoubtChannel(t *testing.T) {
 	chips := quickReplyChipsFor(&thread.Thread{Channel: opt.New(channel.Channel{Slug: doubtChannelSlug})})
 	require.NotNil(t, chips)
-	assert.Equal(t, []string{"Same doubt", "Helpful"}, chips.Candidates)
+	assert.Equal(t, []string{"Same doubt 🤔", "Helpful 👍"}, chips.Candidates)
+
+	female := quickReplyChipsFor(&thread.Thread{Channel: opt.New(channel.Channel{Slug: "traya-womens-community"})})
+	require.NotNil(t, female)
+	assert.Equal(t, []string{"Same doubt", "Helpful"}, female.Candidates)
 
 	bah := quickReplyChipsFor(&thread.Thread{
 		Channel: opt.New(channel.Channel{Slug: doubtChannelSlug}),

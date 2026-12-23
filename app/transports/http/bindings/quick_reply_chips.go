@@ -22,9 +22,14 @@ var buildAHabitChips = []string{
 
 const doubtChannelSlug = "traya-explorers"
 
+var doubtChannelSlugs = map[string]bool{
+	doubtChannelSlug:         true,
+	"traya-womens-community": true,
+}
+
 var doubtChannelChips = []string{
-	"Same doubt",
-	"Helpful",
+	"Same doubt 🤔",
+	"Helpful 👍",
 }
 
 func quickReplyChipsFor(t *thread.Thread) *openapi.QuickReplyChips {
@@ -33,7 +38,7 @@ func quickReplyChipsFor(t *thread.Thread) *openapi.QuickReplyChips {
 		return cloneChips(buildAHabitChips)
 	}
 
-	if ch, ok := t.Channel.Get(); ok && ch.Slug == doubtChannelSlug {
+	if ch, ok := t.Channel.Get(); ok && doubtChannelSlugs[ch.Slug] {
 		return cloneChips(doubtChannelChips)
 	}
 
