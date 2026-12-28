@@ -38,6 +38,7 @@ require (
 	github.com/Southclaws/swirl v1.0.1
 	github.com/ThreeDotsLabs/watermill v1.5.1
 	github.com/ThreeDotsLabs/watermill-amqp/v3 v3.0.2
+	github.com/XSAM/otelsql v0.40.0
 	github.com/alitto/pond/v2 v2.5.0
 	github.com/blevesearch/bleve/v2 v2.5.5
 	github.com/bwmarrin/discordgo v0.29.0

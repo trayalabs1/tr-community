@@ -50,13 +50,18 @@ func newSQL(cfg config.Config) (*sql.DB, *sqlx.DB, error) {
 		return nil, nil, fault.Wrap(err)
 	}
 
-	d, err := sql.Open(driver, path)
+	d, err := openInstrumented(driver, path)
 	if err != nil {
 		return nil, nil, fault.Wrap(err, fmsg.With("failed to connect to database"))
 	}
 
-	x, err := sqlx.Connect(driver, path)
+	xd, err := openInstrumented(driver, path)
 	if err != nil {
+		return nil, nil, fault.Wrap(err, fmsg.With("failed to connect to database"))
+	}
+
+	x := sqlx.NewDb(xd, driver)
+	if err := x.Ping(); err != nil {
 		return nil, nil, fault.Wrap(err, fmsg.With("failed to connect to database"))
 	}
 
