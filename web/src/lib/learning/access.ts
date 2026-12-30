@@ -1,5 +1,5 @@
 const CASE_ID_FIRST_CHARS = ["0", "1", "2", "3", "4", "5", "a", "b"];
-const EXPLORE_CHANNEL_SLUGS = ["month-1-warriors", "month-1-heroines"];
+const EXPLORE_CHANNEL_SLUGS = ["month-1-warriors"];
 
 export function canSeeExplore(
   caseId: unknown,
