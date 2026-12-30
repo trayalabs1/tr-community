@@ -22,6 +22,8 @@ import {
 import { ChannelMobileHeader } from "@/components/channel/ChannelMobileHeader";
 import { ChannelFilterBar } from "@/components/channel/ChannelFilterBar";
 import { hasPermission } from "@/utils/permissions";
+import { inferChannelGender } from "@/lib/channel/tipsChannel";
+import { useEventTracking } from "@/lib/moengage/useEventTracking";
 import { canSeeExplore } from "@/lib/learning/access";
 import { FeedTab } from "@/components/channel/FeedTabs";
 import { LearningFrame } from "@/components/channel/LearningFrame";
@@ -52,6 +54,15 @@ export function ChannelScreen(props: Props) {
     hasPermission(props.session, Permission.ADMINISTRATOR),
   );
   const activeTab: FeedTab = exploreEnabled ? selectedTab : "feed";
+  const { trackFeedTabClicked } = useEventTracking();
+  const handleTabChange = (tab: FeedTab) => {
+    if (tab === activeTab) return;
+    trackFeedTabClicked(
+      tab === "explore" ? "explore" : "my_feed",
+      inferChannelGender(props.channel),
+    );
+    setActiveTab(tab);
+  };
   const [selectedCategorySlug, setSelectedCategorySlug] = useState<string | null>(null);
   const [selectedPrimaryTopic, setSelectedPrimaryTopic] = useState<string | null>(null);
   const [selectedVisibility, setSelectedVisibility] = useState<string | null>(null);
@@ -226,7 +237,7 @@ export function ChannelScreen(props: Props) {
         onPrimaryTopicChange={setSelectedPrimaryTopic}
         hasUnreadNotifications={props.hasUnreadNotifications}
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={handleTabChange}
         showTabs={exploreEnabled}
       />
 

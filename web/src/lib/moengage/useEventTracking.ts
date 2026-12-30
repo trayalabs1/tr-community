@@ -123,6 +123,18 @@ export function useEventTracking() {
     []
   );
 
+  const trackFeedTabClicked = useCallback(
+    (clickAction: "my_feed" | "explore", userGender: HtuGender) => {
+      moengage.trackEvent("app_component_item_clicked", {
+        page_name: "community",
+        component_name: "community_feed_tab",
+        click_action: clickAction,
+        user_gender: userGender,
+      });
+    },
+    []
+  );
+
   const trackMyPostsClicked = useCallback(() => {
     trackEvent("community_my_posts_clicked");
   }, [trackEvent]);
@@ -270,6 +282,7 @@ export function useEventTracking() {
     trackInfoClicked,
     trackHtuTooltipViewed,
     trackHtuAction,
+    trackFeedTabClicked,
     trackMyPostsClicked,
     trackPostClicked,
     trackSubmitForReview,
