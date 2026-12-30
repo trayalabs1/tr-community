@@ -21,6 +21,7 @@ import type {
   ThreadGetResponse,
   ThreadListOKResponse,
   ThreadListParams,
+  ThreadSimilarListOKResponse,
   ThreadStatsDailyUsersOKResponse,
   ThreadUpdateBody,
   ThreadUpdateOKResponse,
@@ -453,6 +454,33 @@ export const threadDelete = async (
     {
       ...options,
       method: "DELETE",
+    },
+  );
+};
+
+/**
+ * Recent coach-answered threads on the same topic and channel as this one.
+Empty when fewer than two qualify.
+
+ */
+export type threadSimilarListResponse = {
+  data: ThreadSimilarListOKResponse;
+  status: number;
+};
+
+export const getThreadSimilarListUrl = (threadMark: string) => {
+  return `/threads/${threadMark}/similar`;
+};
+
+export const threadSimilarList = async (
+  threadMark: string,
+  options?: RequestInit,
+): Promise<threadSimilarListResponse> => {
+  return fetcher<Promise<threadSimilarListResponse>>(
+    getThreadSimilarListUrl(threadMark),
+    {
+      ...options,
+      method: "GET",
     },
   );
 };

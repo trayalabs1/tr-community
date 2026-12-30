@@ -2314,6 +2314,20 @@ paths:
   #                 888
   #
 
+  /threads/{thread_mark}/similar:
+    get:
+      operationId: ThreadSimilarList
+      description: |
+        Recent coach-answered threads on the same topic and channel as this one.
+        Empty when fewer than two qualify.
+      tags: [threads]
+      parameters: [$ref: "#/components/parameters/ThreadMarkParam"]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "200": { $ref: "#/components/responses/ThreadSimilarListOK" }
+
   /threads/{thread_mark}/replies:
     post:
       operationId: ReplyCreate
@@ -4578,6 +4592,12 @@ components:
       content:
         application/json:
           schema: { $ref: "#/components/schemas/ThreadStatsDailyUsersResult" }
+
+    ThreadSimilarListOK:
+      description: Similar answered threads, most engaging first.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/SimilarThreadList" }
 
     ChannelPersonalizedFeedOK:
       description: Personalised top-of-feed payload for a channel.
@@ -7353,6 +7373,27 @@ components:
         category: { $ref: "#/components/schemas/Identifier" }
         visibility: { $ref: "#/components/schemas/Visibility" }
         url: { $ref: "#/components/schemas/URL" }
+
+    SimilarThreadList:
+      type: object
+      required: [threads]
+      properties:
+        threads:
+          type: array
+          items: { $ref: "#/components/schemas/SimilarThread" }
+
+    SimilarThread:
+      type: object
+      required: [id, slug, title, answer, likes, comments]
+      properties:
+        id: { $ref: "#/components/schemas/Identifier" }
+        slug: { type: string }
+        title: { type: string }
+        answer:
+          type: string
+          description: First line of the earliest Hair Coach reply.
+        likes: { type: integer }
+        comments: { type: integer }
 
     ThreadReference:
       type: object
