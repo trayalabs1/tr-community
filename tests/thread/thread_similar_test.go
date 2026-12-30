@@ -219,6 +219,17 @@ func TestThreadSimilar(t *testing.T) {
 				first := thread(ch, "question", opts{unanswered: true})
 				db.Post.Create().
 					SetRootPostID(first.ID).
+					SetBody("<p>Member reply</p>").
+					SetShort("Member reply").
+					SetCreatedAt(time.Now().Add(-2 * time.Hour)).
+					SetLastReplyAt(time.Now()).
+					SetUpdatedAt(time.Now()).
+					SetAccountPosts(xid.ID(author.ID)).
+					SetChannelID(ch).
+					SetVisibility(ent_post.VisibilityPublished).
+					ExecX(root)
+				db.Post.Create().
+					SetRootPostID(first.ID).
 					SetBody("<p>First line.</p><p>Second line.</p>").
 					SetShort("First line. Second line.").
 					SetCreatedAt(time.Now().Add(-time.Hour)).
@@ -240,7 +251,7 @@ func TestThreadSimilar(t *testing.T) {
 					Title:    "question",
 					Answer:   "First line.",
 					Likes:    2,
-					Comments: 2,
+					Comments: 3,
 				}, got[0])
 			})
 
