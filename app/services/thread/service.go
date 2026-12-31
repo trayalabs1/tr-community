@@ -67,6 +67,8 @@ type Service interface {
 	// similar published threads from other users.
 	Personalized(ctx context.Context, channelID xid.ID) (*PersonalizedFeed, error)
 
+	Similar(ctx context.Context, threadID post.ID) ([]*thread_querier.SimilarThread, error)
+
 	// DailyUsersCount returns the number of unique authors who posted threads
 	// in the given channel today (IST), cached in-memory for 5 minutes per
 	// channel.

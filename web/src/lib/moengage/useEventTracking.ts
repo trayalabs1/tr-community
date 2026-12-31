@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { useAccountGet } from "src/api/openapi-client/accounts";
 import { moengage } from "./utils";
 import type { EventName } from "./events";
+import { openedFrom } from "../thread/similarSource";
 
 export type HtuGender = "M" | "F";
 export type HtuClickAction =
@@ -168,6 +169,7 @@ export function useEventTracking() {
         reply_length: replyLength,
         channel_id: channelId,
         source,
+        opened_from: openedFrom(),
       });
     },
     [trackEvent]
@@ -188,6 +190,7 @@ export function useEventTracking() {
     trackEvent("community_card_like", {
       post_id: postId,
       channel_id: channelId,
+      opened_from: openedFrom(),
     });
   }, [trackEvent]);
 

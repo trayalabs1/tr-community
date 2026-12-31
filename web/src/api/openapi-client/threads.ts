@@ -32,6 +32,7 @@ import type {
   ThreadGetResponse,
   ThreadListOKResponse,
   ThreadListParams,
+  ThreadSimilarListOKResponse,
   ThreadStatsDailyUsersOKResponse,
   ThreadUpdateBody,
   ThreadUpdateOKResponse,
@@ -868,6 +869,62 @@ export const useThreadDelete = <
   const swrFn = getThreadDeleteMutationFetcher(threadMark);
 
   const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Recent coach-answered threads on the same topic and channel as this one.
+Empty when fewer than two qualify.
+
+ */
+export const threadSimilarList = (threadMark: string) => {
+  return fetcher<ThreadSimilarListOKResponse>({
+    url: `/threads/${threadMark}/similar`,
+    method: "GET",
+  });
+};
+
+export const getThreadSimilarListKey = (threadMark: string) =>
+  [`/threads/${threadMark}/similar`] as const;
+
+export type ThreadSimilarListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof threadSimilarList>>
+>;
+export type ThreadSimilarListQueryError =
+  | UnauthorisedResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useThreadSimilarList = <
+  TError =
+    | UnauthorisedResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  threadMark: string,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof threadSimilarList>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false && !!threadMark;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getThreadSimilarListKey(threadMark) : null));
+  const swrFn = () => threadSimilarList(threadMark);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
 
   return {
     swrKey,

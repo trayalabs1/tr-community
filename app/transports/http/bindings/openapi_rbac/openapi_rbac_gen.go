@@ -127,6 +127,7 @@ type OperationPermissions interface {
 	ThreadGet() (bool, *rbac.Permission)
 	ThreadUpdate() (bool, *rbac.Permission)
 	ThreadDelete() (bool, *rbac.Permission)
+	ThreadSimilarList() (bool, *rbac.Permission)
 	ReplyCreate() (bool, *rbac.Permission)
 	ReplyCreateMany() (bool, *rbac.Permission)
 	ThreadGetPoll() (bool, *rbac.Permission)
@@ -436,6 +437,8 @@ func GetOperationPermission(optable OperationPermissions, op string) (bool, *rba
 		return optable.ThreadUpdate()
 	case "ThreadDelete":
 		return optable.ThreadDelete()
+	case "ThreadSimilarList":
+		return optable.ThreadSimilarList()
 	case "ReplyCreate":
 		return optable.ReplyCreate()
 	case "ReplyCreateMany":

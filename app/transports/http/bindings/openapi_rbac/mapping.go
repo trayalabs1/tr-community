@@ -500,6 +500,10 @@ func (m *Mapping) ThreadGet() (bool, *rbac.Permission) {
 	return false, &rbac.PermissionReadPublishedThreads
 }
 
+func (m *Mapping) ThreadSimilarList() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionReadPublishedThreads
+}
+
 func (m *Mapping) ThreadUpdate() (bool, *rbac.Permission) {
 	return true, nil // See NOTE.
 }

@@ -316,6 +316,33 @@ func (i *Threads) ThreadGet(ctx context.Context, request openapi.ThreadGetReques
 	}, nil
 }
 
+func (i *Threads) ThreadSimilarList(ctx context.Context, request openapi.ThreadSimilarListRequestObject) (openapi.ThreadSimilarListResponseObject, error) {
+	postID, err := i.thread_mark_svc.Lookup(ctx, string(request.ThreadMark))
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	similar, err := i.thread_svc.Similar(ctx, postID)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return openapi.ThreadSimilarList200JSONResponse{
+		ThreadSimilarListOKJSONResponse: openapi.ThreadSimilarListOKJSONResponse{
+			Threads: dt.Map(similar, func(t *thread_querier.SimilarThread) openapi.SimilarThread {
+				return openapi.SimilarThread{
+					Id:       t.ID.String(),
+					Slug:     t.Slug,
+					Title:    t.Title,
+					Answer:   t.Answer,
+					Likes:    t.Likes,
+					Comments: t.Comments,
+				}
+			}),
+		},
+	}, nil
+}
+
 func deserialiseThreadStatus(in openapi.Visibility) (visibility.Visibility, error) {
 	s, err := visibility.NewVisibility(string(in))
 	if err != nil {

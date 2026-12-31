@@ -30,6 +30,7 @@ import { PostReviewBadge } from "@/components/thread/PostReviewBadge";
 import { ReplyBox } from "@/components/thread/ReplyBox/ReplyBox";
 import { ReplyProvider } from "@/components/thread/ReplyContext";
 import { ReplyList } from "@/components/thread/ReplyList/ReplyList";
+import { SimilarQuestions } from "@/components/thread/SimilarQuestions/SimilarQuestions";
 import { ThreadDeletedAlert } from "@/components/thread/ThreadDeletedAlert";
 import { ThreadMenu } from "@/components/thread/ThreadMenu/ThreadMenu";
 import { TagListField } from "@/components/thread/ThreadTagList";
@@ -380,6 +381,10 @@ export function ThreadScreen(props: Props) {
               />
             )}
           </styled.div>
+
+          {thread.visibility === Visibility.published && (
+            <SimilarQuestions thread={thread} channelID={props.channelID} />
+          )}
         </styled.div>
 
         <styled.div

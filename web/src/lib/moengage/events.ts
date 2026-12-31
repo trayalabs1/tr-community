@@ -20,9 +20,11 @@ export const EVENTS = {
   community_submit_for_review: {
     optional: ["post_length", "has_attachments", "has_mentions", "channel_id"],
   },
-  community_card_reply: { optional: ["post_id", "reply_length", "channel_id"] },
+  community_card_reply: {
+    optional: ["post_id", "reply_length", "channel_id", "opened_from"],
+  },
   community_card_replied_to: { optional: ["post_id", "replier_id", "channel_id"] },
-  community_card_like: { optional: ["post_id", "channel_id"] },
+  community_card_like: { optional: ["post_id", "channel_id", "opened_from"] },
   community_card_liked_to: { optional: ["post_id", "liker_id", "channel_id"] },
   community_card_save: { optional: ["post_id", "action", "channel_id"] },
   community_admin_approved: {
@@ -41,7 +43,14 @@ export const EVENTS = {
     optional: ["post_type", "channel_id"],
   },
   app_component_item_viewed: {
-    optional: ["page_name", "component_name", "user_gender"],
+    optional: [
+      "page_name",
+      "component_name",
+      "user_gender",
+      "post_id",
+      "channel_id",
+      "items_shown",
+    ],
   },
   app_component_item_clicked: {
     optional: [
@@ -50,6 +59,11 @@ export const EVENTS = {
       "click_action",
       "user_gender",
       "htu_screen",
+      "post_id",
+      "similar_post_id",
+      "position",
+      "channel_id",
+      "items_shown",
     ],
   },
 } as const;
