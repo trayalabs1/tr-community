@@ -105,6 +105,10 @@ type Config struct {
 	   Typically, in a containerised environment, this should be all interfaces (`0.0.0.0`.)
 	*/
 	ListenAddr string `default:"0.0.0.0:8000" envconfig:"LISTEN_ADDR"`
+	// When `true`, a separate HTTP server exposing the Go `net/http/pprof` profiling endpoints is started on `PPROF_LISTEN_ADDR`. It is never served on the public listener. Intended for diagnosing memory and goroutine issues in production via `kubectl port-forward`.
+	PprofEnabled bool `default:"false" envconfig:"PPROF_ENABLED"`
+	// The address the pprof server listens on when `PPROF_ENABLED` is `true`. Keep this bound to loopback so it is only reachable from inside the container.
+	PprofListenAddr string `default:"127.0.0.1:6060" envconfig:"PPROF_LISTEN_ADDR"`
 	/*
 	   The address at which the web frontend will be hosted.
 

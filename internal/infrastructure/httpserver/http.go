@@ -6,5 +6,6 @@ func Build() fx.Option {
 	return fx.Options(
 		fx.Provide(NewRouter),
 		fx.Invoke(NewServer),
+		fx.Invoke(NewPprofServer),
 	)
 }
