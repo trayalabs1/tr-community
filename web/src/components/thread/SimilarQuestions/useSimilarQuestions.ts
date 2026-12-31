@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { UIEvent, useEffect, useRef, useState } from "react";
 
 import { useThreadSimilarList } from "@/api/openapi-client/threads";
 import { SimilarThread, ThreadReference } from "@/api/openapi-schema";
@@ -19,6 +19,7 @@ export function useSimilarQuestions({ thread, channelID }: Props) {
   const { data } = useThreadSimilarList(thread.slug);
   const { trackEvent } = useEventTracking();
   const trackedFor = useRef<string>(undefined);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const count = data?.threads.length;
 
@@ -56,7 +57,22 @@ export function useSimilarQuestions({ thread, channelID }: Props) {
     });
   }
 
+  function handleScroll({ currentTarget }: UIEvent<HTMLUListElement>) {
+    const { scrollLeft, scrollWidth, clientWidth, children } = currentTarget;
+    const [first, second] = children as HTMLCollectionOf<HTMLElement>;
+    if (!first || !second) {
+      return;
+    }
+
+    const atEnd = scrollLeft + clientWidth >= scrollWidth - 1;
+    const step = second.offsetLeft - first.offsetLeft;
+
+    setActiveIndex(atEnd ? children.length - 1 : Math.round(scrollLeft / step));
+  }
+
   return {
+    activeIndex,
+    handleScroll,
     threads: data?.threads ?? [],
     hrefFor,
     handleClick,
