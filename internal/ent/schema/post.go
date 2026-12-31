@@ -63,6 +63,7 @@ func (Post) Indexes() []ent.Index {
 		// - channel + soft delete + visibility for filtering by channel
 		index.Fields("channel_id", "deleted_at", "visibility", "last_reply_at"),
 		index.Fields("channel_id", "deleted_at", "visibility", "category_id", "last_reply_at"),
+		index.Fields("channel_id", "deleted_at", "visibility", "created_at"),
 
 		// Reply queries:
 		// - root post + soft delete always used for filtering
